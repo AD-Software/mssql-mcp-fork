@@ -27,7 +27,7 @@ cp Node/mcp-config.sample.json ~/.mssql-mcp/config.json
 
 ```json
 {
-  "readonly": false,
+  "readonly": true,
   "connectionTimeout": 30,
   "servers": [
     {
@@ -64,7 +64,7 @@ cp Node/mcp-config.sample.json ~/.mssql-mcp/config.json
 | `servers[].instance` | * | Nom d'instance SQL Server (exclusif avec `port`) |
 | `servers[].user` | oui | Login SQL |
 | `servers[].password` | oui | Mot de passe |
-| `readonly` | non | `true` pour restreindre aux opérations de lecture. Défaut : `false` |
+| `readonly` | non | Lecture seule par défaut. Mettre `false` explicitement pour activer les outils d'écriture (`insert_data`, `update_data`, `create_table`, `create_index`, `drop_table`). Défaut : `true` |
 | `connectionTimeout` | non | Timeout de connexion en secondes. Défaut : `30` |
 
 \* Chaque serveur doit avoir soit `port`, soit `instance`.

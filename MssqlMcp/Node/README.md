@@ -62,7 +62,7 @@ The server uses a JSON config file instead of environment variables.
 
 ```json
 {
-  "readonly": false,
+  "readonly": true,
   "connectionTimeout": 30,
   "servers": [
     { "name": "SQL2019", "host": "localhost", "port": 50075, "user": "sa", "password": "your-password" },
@@ -72,7 +72,7 @@ The server uses a JSON config file instead of environment variables.
 ```
 
 - **servers:** Array of server entries. Each needs `name`, `user`, `password`, and either `host`/`port` or `instance`.
-- **readonly:** (Optional) When `true`, restricts all tools to read-only operations.
+- **readonly:** (Optional) Defaults to `true`: only `list_databases`, `list_table`, `describe_table` and `read_data` are available. Set it explicitly to `false` to enable the write tools (`insert_data`, `update_data`, `create_table`, `create_index`, `drop_table`).
 - **connectionTimeout:** (Optional) Connection timeout in seconds. Defaults to `30`.
 
 Use `mcp-config.sample.json` in this folder as a starting point.
@@ -154,4 +154,4 @@ All tools accept an optional `database` parameter. If omitted, the last selected
 
 - The server requires a WHERE clause for read operations to prevent accidental full table scans
 - Update operations require explicit WHERE clauses for security
-- Set `readonly: true` in your config file for read-only access
+- The server is read-only by default; write tools need `"readonly": false` in the config file

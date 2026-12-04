@@ -70,10 +70,20 @@ describe("loadConfig", () => {
 
   // --- Defaults ---
 
-  it("defaults readonly to false", () => {
+  it("defaults readonly to true", () => {
     const configPath = writeTempConfig(tmpDir, validConfig);
     const config = loadConfig(configPath);
-    expect(config.readonly).toBe(false);
+    expect(config.readonly).toBe(true);
+  });
+
+  it("enables write tools only when readonly is explicitly false", () => {
+    const configPath = writeTempConfig(tmpDir, { ...validConfig, readonly: false });
+    expect(loadConfig(configPath).readonly).toBe(false);
+  });
+
+  it("stays readonly when readonly is not a boolean", () => {
+    const configPath = writeTempConfig(tmpDir, { ...validConfig, readonly: "false" });
+    expect(loadConfig(configPath).readonly).toBe(true);
   });
 
   it("defaults connectionTimeout to 30", () => {

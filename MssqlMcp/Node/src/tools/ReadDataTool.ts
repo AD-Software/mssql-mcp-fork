@@ -100,21 +100,19 @@ export class ReadDataTool implements Tool {
       };
     }
 
-    // Remove comments and normalize whitespace for analysis
-    const cleanQuery = query
-      .replace(/--.*$/gm, '') // Remove line comments
-      .replace(/\/\*[\s\S]*?\*\//g, '') // Remove block comments
-      .replace(/\s+/g, ' ') // Normalize whitespace
-      .trim();
+    // Checks run on the raw query (whitespace normalized only). Stripping comments
+    // first is not string-aware: "SELECT '/*' ... DELETE ... '*/'" would hide the
+    // DELETE from the checks while SQL Server still runs it (SM-4090).
+    const normalizedQuery = query.replace(/\s+/g, ' ').trim();
 
-    if (!cleanQuery) {
+    if (!normalizedQuery) {
       return { 
         isValid: false, 
-        error: 'Query cannot be empty after removing comments' 
+        error: 'Query cannot be empty' 
       };
     }
 
-    const upperQuery = cleanQuery.toUpperCase();
+    const upperQuery = normalizedQuery.toUpperCase();
 
     // Must start with SELECT
     if (!upperQuery.startsWith('SELECT')) {
@@ -124,7 +122,7 @@ export class ReadDataTool implements Tool {
       };
     }
 
-    // Check for dangerous keywords in the cleaned query using word boundaries
+    // Check for dangerous keywords anywhere in the query using word boundaries
     for (const keyword of ReadDataTool.DANGEROUS_KEYWORDS) {
       // Use word boundary regex to match only complete keywords, not parts of words
       const keywordRegex = new RegExp(`(^|\\s|[^A-Za-z0-9_])${keyword}($|\\s|[^A-Za-z0-9_])`, 'i');
@@ -147,7 +145,7 @@ export class ReadDataTool implements Tool {
     }
 
     // Additional validation: Check for multiple statements
-    const statements = cleanQuery.split(';').filter(stmt => stmt.trim().length > 0);
+    const statements = normalizedQuery.split(';').filter(stmt => stmt.trim().length > 0);
     if (statements.length > 1) {
       return { 
         isValid: false, 
