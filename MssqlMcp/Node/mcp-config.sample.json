@@ -1,5 +1,5 @@
 {
-  "readonly": false,
+  "readonly": true,
   "connectionTimeout": 30,
   "servers": [
     { "name": "SQL2019", "host": "localhost", "port": 50075, "user": "sa", "password": "your-password" },

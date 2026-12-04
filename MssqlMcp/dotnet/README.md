@@ -2,6 +2,8 @@
 
 # Mssql SQL MCP Server (.NET 8)
 
+> **Warning: no read-only mode.** This .NET variant executes the SQL text it receives as-is: `ReadData` runs any batch (including `DELETE`, `DROP` or several statements), and `CreateTable`, `DropTable`, `InsertData` and `UpdateData` run caller-supplied SQL, all with the single `CONNECTION_STRING` login. Any text an agent reads from the database can steer it into writes. Never point it at a customer or production database, and only use a login limited to what you accept to lose (`db_datareader` on a test database at most). For read-only use, prefer the Node variant (`../Node`), which is read-only by default.
+
 This project is a .NET 8 console application implementing a Model Context Protocol (MCP) server for MSSQL Databases using the official [MCP C# SDK](https://github.com/modelcontextprotocol/csharp-sdk).
 
 ## Features

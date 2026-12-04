@@ -98,7 +98,8 @@ export function loadConfig(configPath?: string): McpConfig {
   }
 
   return {
-    readonly: typeof obj.readonly === "boolean" ? obj.readonly : false,
+    // Read-only unless the config explicitly sets "readonly": false (SM-4090).
+    readonly: obj.readonly !== false,
     connectionTimeout:
       typeof obj.connectionTimeout === "number" ? obj.connectionTimeout : 30,
     servers,
