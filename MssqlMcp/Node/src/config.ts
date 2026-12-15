@@ -9,6 +9,12 @@ export interface ServerConfig {
   instance?: string;
   user: string;
   password: string;
+  /**
+   * Accept the server's TLS certificate without validating it. Defaults to
+   * false. Transitional exception for servers that only present SQL Server's
+   * self-signed fallback certificate, until a real certificate is installed.
+   */
+  trustServerCertificate?: boolean;
 }
 
 export interface McpConfig {
@@ -48,6 +54,10 @@ function validateServer(server: unknown, index: number): ServerConfig {
     );
   }
 
+  if (s.trustServerCertificate != null && typeof s.trustServerCertificate !== "boolean") {
+    throw new Error(`Server '${s.name}': 'trustServerCertificate' must be a boolean`);
+  }
+
   return {
     name: s.name as string,
     host: s.host as string,
@@ -55,6 +65,7 @@ function validateServer(server: unknown, index: number): ServerConfig {
     instance: typeof s.instance === "string" ? s.instance : undefined,
     user: s.user as string,
     password: s.password as string,
+    trustServerCertificate: s.trustServerCertificate === true,
   };
 }
 

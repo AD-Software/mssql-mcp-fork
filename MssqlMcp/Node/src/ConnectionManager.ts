@@ -162,6 +162,13 @@ export class ConnectionManager {
       ? `${server.host}\\${server.instance}`
       : server.host;
 
+    const trustServerCertificate = server.trustServerCertificate === true;
+    if (trustServerCertificate) {
+      console.warn(
+        `Server '${server.name}': TLS certificate validation disabled (trustServerCertificate: true), opening pool for ${database}`
+      );
+    }
+
     const poolConfig: sql.config = {
       server: serverAddress,
       database,
@@ -169,7 +176,7 @@ export class ConnectionManager {
       password: server.password,
       options: {
         encrypt: true,
-        trustServerCertificate: true,
+        trustServerCertificate,
       },
       connectionTimeout: this.config.connectionTimeout * 1000,
     };
