@@ -74,6 +74,11 @@ The server uses a JSON config file instead of environment variables.
 - **servers:** Array of server entries. Each needs `name`, `user`, `password`, and either `host`/`port` or `instance`.
 - **readonly:** (Optional) Defaults to `true`: only `list_databases`, `list_table`, `describe_table` and `read_data` are available. Set it explicitly to `false` to enable the write tools (`insert_data`, `update_data`, `create_table`, `create_index`, `drop_table`).
 - **connectionTimeout:** (Optional) Connection timeout in seconds. Defaults to `30`.
+- **servers[].trustServerCertificate:** (Optional) Defaults to `false`. Connections are always encrypted, and the server's TLS certificate is validated: it must chain to a CA the client host trusts and match the configured `host`. Set it to `true` on a server only as a transitional exception (see below); the MCP logs a warning each time it opens a pool on that server.
+
+#### SQL Server certificates
+
+A SQL Server instance with no certificate configured presents an auto-generated self-signed certificate (`CN=SSL_Self_Signed_Fallback`), regenerated at each service restart. It cannot be validated or pinned, so connections to such a server fail with `self-signed certificate` (`DEPTH_ZERO_SELF_SIGNED_CERT`). The fix is to install on the instance a certificate issued by a CA the client trusts (with the host name or IP in its SAN), and to make that CA available to Node (`NODE_EXTRA_CA_CERTS`). Until then, add `"trustServerCertificate": true` to that server's entry, and remove it once the certificate is installed: without validation, an attacker on the network path can impersonate the server and capture its credentials.
 
 Use `mcp-config.sample.json` in this folder as a starting point.
 

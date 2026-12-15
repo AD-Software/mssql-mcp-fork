@@ -455,7 +455,7 @@ export class ConnectionManager {
       password: server.password,
       options: {
         encrypt: true,
-        trustServerCertificate: true,
+        trustServerCertificate: false,
         instanceName: server.instance,
       },
       connectionTimeout: this.config.connectionTimeout * 1000,

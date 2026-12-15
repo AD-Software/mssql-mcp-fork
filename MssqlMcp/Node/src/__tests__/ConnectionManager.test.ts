@@ -394,6 +394,73 @@ describe("ConnectionManager", () => {
     });
   });
 
+  describe("TLS certificate validation", () => {
+    const portServer = { host: "myhost", port: 9999 };
+    const instanceServer = { host: "myhost", port: undefined, instance: "SQLEXPRESS" };
+
+    function capturedPools(): Record<string, unknown>[] {
+      return mockConnect.mock.calls.map(
+        (call: unknown[]) => call[0] as Record<string, unknown>
+      );
+    }
+
+    it.each([
+      ["port-based", portServer],
+      ["instance-based", instanceServer],
+    ])("validates the certificate on master discovery and database pools (%s server)", async (_label, overrides) => {
+      mockQuery.mockResolvedValue({ recordset: [{ name: "MyDB" }] });
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+      const cm = new ConnectionManager(makeConfig({ servers: [makeServer(overrides)] }));
+      await cm.getConnection("MyDB");
+
+      const pools = capturedPools();
+      expect(pools.map((p) => p.database)).toEqual(["master", "MyDB"]);
+      for (const pool of pools) {
+        expect(pool.options).toEqual({ encrypt: true, trustServerCertificate: false });
+      }
+      expect(warn).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ["port-based", portServer],
+      ["instance-based", instanceServer],
+    ])("trusts the certificate when the server sets trustServerCertificate (%s server)", async (_label, overrides) => {
+      mockQuery.mockResolvedValue({ recordset: [{ name: "MyDB" }] });
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+      const server = makeServer({ ...overrides, password: "s3cret", trustServerCertificate: true });
+      const cm = new ConnectionManager(makeConfig({ servers: [server] }));
+      await cm.getConnection("MyDB");
+
+      const pools = capturedPools();
+      expect(pools.map((p) => p.database)).toEqual(["master", "MyDB"]);
+      for (const pool of pools) {
+        expect(pool.options).toEqual({ encrypt: true, trustServerCertificate: true });
+      }
+      expect(warn).toHaveBeenCalledTimes(2);
+      for (const [message] of warn.mock.calls) {
+        expect(message).toContain("SQL2019");
+        expect(message).toContain("trustServerCertificate");
+        expect(message).not.toContain("s3cret");
+      }
+    });
+
+    it("applies the exception only to the server that sets it", async () => {
+      mockQuery.mockResolvedValue({ recordset: [{ name: "MyDB" }] });
+      vi.spyOn(console, "warn").mockImplementation(() => {});
+
+      const trusted = makeServer({ name: "LEGACY", host: "legacy", trustServerCertificate: true });
+      const validated = makeServer({ name: "PKI", host: "pki" });
+      const cm = new ConnectionManager(makeConfig({ servers: [trusted, validated] }));
+      await cm.listDatabases();
+
+      const byServer = new Map(capturedPools().map((p) => [p.server, p.options]));
+      expect(byServer.get("legacy")).toEqual({ encrypt: true, trustServerCertificate: true });
+      expect(byServer.get("pki")).toEqual({ encrypt: true, trustServerCertificate: false });
+    });
+  });
+
   describe("closeAll", () => {
     it("closes all open pools", async () => {
       mockQuery.mockResolvedValue({

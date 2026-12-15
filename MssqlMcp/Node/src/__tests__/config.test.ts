@@ -181,6 +181,34 @@ describe("loadConfig", () => {
     expect(() => loadConfig(configPath)).toThrow("Server 'S1': 'port' must be a number");
   });
 
+  // --- Validation: trustServerCertificate ---
+
+  it("defaults trustServerCertificate to false (certificate validated)", () => {
+    const configPath = writeTempConfig(tmpDir, {
+      servers: [{ name: "S1", host: "localhost", port: 1433, user: "sa", password: "pass" }],
+    });
+    expect(loadConfig(configPath).servers[0].trustServerCertificate).toBe(false);
+  });
+
+  it("reads trustServerCertificate: true for a server", () => {
+    const configPath = writeTempConfig(tmpDir, {
+      servers: [
+        { name: "S1", host: "localhost", port: 1433, user: "sa", password: "pass", trustServerCertificate: true },
+        { name: "S2", host: "localhost", port: 1434, user: "sa", password: "pass" },
+      ],
+    });
+    const config = loadConfig(configPath);
+    expect(config.servers[0].trustServerCertificate).toBe(true);
+    expect(config.servers[1].trustServerCertificate).toBe(false);
+  });
+
+  it("throws when trustServerCertificate is not a boolean", () => {
+    const configPath = writeTempConfig(tmpDir, {
+      servers: [{ name: "S1", host: "localhost", port: 1433, user: "sa", password: "pass", trustServerCertificate: "true" }],
+    });
+    expect(() => loadConfig(configPath)).toThrow("Server 'S1': 'trustServerCertificate' must be a boolean");
+  });
+
   // --- Validation: invalid JSON ---
 
   it("throws on invalid JSON", () => {
