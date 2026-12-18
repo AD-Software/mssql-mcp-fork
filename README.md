@@ -71,7 +71,7 @@ https://github.com/Azure-Samples/azure-sql-langchain
 
 ### MSSQL MCP Server
 
-A Model Context Protocol (MCP) server for MSSQL Databases using the official [MCP C# SDK](https://github.com/modelcontextprotocol/csharp-sdk).
+A Model Context Protocol (MCP) server for MSSQL Databases, written in Node.js with the official [MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk).
 
 https://github.com/Azure-Samples/SQL-AI-samples/tree/main/MssqlMcp
 
